@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    @apply antialiased;
+    font-size: 14px;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-[#F59E0B] ring-offset-2 ring-offset-white dark:ring-offset-[#0F0F0F];
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-[#F0F0F0] dark:bg-[#1A1A1A];
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-[#D4D4D4] dark:bg-[#3A3A3A] rounded;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-[#BBBBBB] dark:bg-[#4A4A4A];
+  }
+}
