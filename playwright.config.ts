@@ -1,5 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
+/** Dedicated port so Playwright does not attach to an unrelated app on :3000. */
+const E2E_PORT = process.env.PLAYWRIGHT_PORT ?? "3100";
+const defaultBaseURL = `http://localhost:${E2E_PORT}`;
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: false, // sequential — single-user app with shared DB state
@@ -8,7 +12,7 @@ export default defineConfig({
   workers: 1,
   reporter: [["list"], ["html", { outputFolder: "test-report", open: "never" }]],
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000",
+    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? defaultBaseURL,
     trace: "on-first-retry",
     screenshot: "only-on-failure",
   },
@@ -26,11 +30,10 @@ export default defineConfig({
       use: { ...devices["Pixel 5"] },
     },
   ],
-  // Start dev server automatically during test runs
   webServer: {
-    command: "npm run dev",
-    url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
+    command: `pnpm exec next dev -p ${E2E_PORT}`,
+    url: defaultBaseURL,
+    reuseExistingServer: process.env.PLAYWRIGHT_FORCE_WEBSERVER !== "true",
+    timeout: 120_000,
   },
 });

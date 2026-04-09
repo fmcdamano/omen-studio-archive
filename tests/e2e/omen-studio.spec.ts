@@ -11,7 +11,10 @@
 
 import { test, expect, type Page } from "@playwright/test";
 
-const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
+/** Must stay aligned with `playwright.config.ts` (default E2E port 3100). */
+const BASE_URL =
+  process.env.PLAYWRIGHT_BASE_URL ??
+  `http://localhost:${process.env.PLAYWRIGHT_PORT ?? "3100"}`;
 const TEST_EMAIL = process.env.TEST_EMAIL ?? "admin@omenstudio.ph";
 const TEST_PASSWORD = process.env.TEST_PASSWORD ?? "testpassword";
 
@@ -62,6 +65,12 @@ test.describe("Page Load", () => {
     await expect(page).toHaveURL(/login/);
 
     await page.goto(`${BASE_URL}/upload`);
+    await expect(page).toHaveURL(/login/);
+
+    await page.goto(`${BASE_URL}/bookings`);
+    await expect(page).toHaveURL(/login/);
+
+    await page.goto(`${BASE_URL}/bookings/new`);
     await expect(page).toHaveURL(/login/);
   });
 
@@ -345,7 +354,7 @@ test.describe("Navigation", () => {
   });
 
   test("all nav links resolve without 404", async ({ page }) => {
-    const links = ["/", "/sessions", "/upload"];
+    const links = ["/", "/sessions", "/bookings", "/upload"];
     for (const link of links) {
       await page.goto(`${BASE_URL}${link}`);
       await expect(page).not.toHaveURL(/404/);
@@ -376,6 +385,44 @@ test.describe("Navigation", () => {
     await sessionCards.first().click();
     await page.getByRole("link", { name: /back to sessions/i }).click();
     await expect(page).toHaveURL(`${BASE_URL}/sessions`);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────
+// Track 6b — Bookings (Pipeline C)
+// ─────────────────────────────────────────────────────────────
+
+test.describe("Bookings calendar (Pipeline C)", () => {
+  test.beforeEach(async ({ page }) => {
+    await login(page);
+  });
+
+  test("bookings page loads with title, heading, and Add Booking CTA", async ({
+    page,
+  }) => {
+    await page.goto(`${BASE_URL}/bookings`);
+    await expect(page).toHaveTitle(/Bookings/i);
+    await expect(page.getByRole("heading", { name: "Bookings" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /add booking/i })).toBeVisible();
+  });
+
+  test("manual booking form page shows required fields and validation", async ({
+    page,
+  }) => {
+    await page.goto(`${BASE_URL}/bookings/new`);
+    await expect(page.getByRole("heading", { name: "Add Booking" })).toBeVisible();
+
+    await page.getByRole("button", { name: /add booking/i }).click();
+    await expect(page.getByText(/first name is required/i)).toBeVisible();
+    await expect(page.getByText(/last name is required/i)).toBeVisible();
+  });
+
+  test("bookings nav link is visible and navigates from dashboard", async ({
+    page,
+  }) => {
+    await page.goto(`${BASE_URL}/`);
+    await page.getByRole("link", { name: "Bookings" }).click();
+    await expect(page).toHaveURL(`${BASE_URL}/bookings`);
   });
 });
 
@@ -418,6 +465,14 @@ for (const bp of BREAKPOINTS) {
     test("no horizontal scroll on upload page", async ({ page }) => {
       await login(page);
       await page.goto(`${BASE_URL}/upload`);
+      const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      const clientWidth = await page.evaluate(() => document.documentElement.clientWidth);
+      expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
+    });
+
+    test("no horizontal scroll on bookings page", async ({ page }) => {
+      await login(page);
+      await page.goto(`${BASE_URL}/bookings`);
       const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
       const clientWidth = await page.evaluate(() => document.documentElement.clientWidth);
       expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);

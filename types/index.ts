@@ -157,3 +157,50 @@ export function getMimeType(filename: string): string {
   const ext = filename.slice(filename.lastIndexOf(".")).toLowerCase();
   return ACCEPTED_MIME_TYPES[ext] ?? "application/octet-stream";
 }
+
+// ─────────────────────────────────────────────────────────────
+// Bookings module
+// ─────────────────────────────────────────────────────────────
+
+export type BookingStatus =
+  | "CONFIRMED"
+  | "PENDING"
+  | "CANCELLED"
+  | "RESCHEDULE_REQUESTED";
+
+export type BookingSource = "WEBSITE" | "FACEBOOK" | "MANUAL";
+
+export interface BookingRecord {
+  id: string;
+  token: string;
+  source: BookingSource;
+  status: BookingStatus;
+  firstName: string;
+  lastName: string;
+  sessionType: string;
+  packageId: string;
+  /** ISO string — serialized from Prisma DateTime for JSON transport */
+  preferredDate: string;
+  contactNumber: string;
+  email: string | null;
+  notes: string | null;
+  googleCalendarEventId: string | null;
+  archivePayloadJson: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IngestPayload {
+  token: string;
+  source?: BookingSource;
+  status?: BookingStatus;
+  firstName: string;
+  lastName: string;
+  sessionType: string;
+  packageId: string;
+  preferredDate: string; // ISO string
+  contactNumber: string;
+  email?: string | null;
+  notes?: string | null;
+  archivePayloadJson?: string | null;
+}

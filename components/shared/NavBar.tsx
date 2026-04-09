@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { FolderOpen, Upload, LayoutDashboard, LogOut } from "lucide-react";
+import { FolderOpen, Upload, LayoutDashboard, LogOut, CalendarDays, Settings } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import ThemeToggle from "./ThemeToggle";
 
 const NAV_LINKS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/sessions", label: "Sessions", icon: FolderOpen },
+  { href: "/bookings", label: "Bookings", icon: CalendarDays },
   { href: "/upload", label: "Upload", icon: Upload },
 ];
 
@@ -29,7 +30,7 @@ export default function NavBar() {
         </Link>
 
         {/* Nav links */}
-        <nav className="flex items-center gap-1">
+        <nav className="flex items-center gap-1" aria-label="Main navigation">
           {NAV_LINKS.map(({ href, label, icon: Icon }) => {
             const active =
               href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -51,9 +52,22 @@ export default function NavBar() {
           })}
         </nav>
 
-        {/* Right side: theme toggle + sign out */}
+        {/* Right side: theme toggle + settings + sign out */}
         <div className="flex items-center gap-1">
           <ThemeToggle />
+
+          <Link
+            href="/settings"
+            aria-label="Settings"
+            className={cn(
+              "flex items-center justify-center p-2 rounded-[8px] text-sm transition-colors",
+              pathname.startsWith("/settings")
+                ? "bg-[#F59E0B]/10 text-[#F59E0B]"
+                : "text-[#666666] dark:text-[#888888] hover:text-[#111111] dark:hover:text-[#F5F5F5] hover:bg-[#F0F0F0] dark:hover:bg-[#1A1A1A]",
+            )}
+          >
+            <Settings className="h-4 w-4" />
+          </Link>
 
           <button
             onClick={() => signOut({ callbackUrl: "/login" })}

@@ -38,3 +38,39 @@ model FileRecord {
 
   @@index([sessionId])
 }
+
+model Booking {
+  id                    String    @id @default(cuid())
+  token                 String    @unique
+  source                String             // "WEBSITE" | "FACEBOOK" | "MANUAL"
+  status                String    @default("CONFIRMED")
+                                           // "CONFIRMED" | "PENDING" | "CANCELLED" | "RESCHEDULE_REQUESTED"
+  firstName             String
+  lastName              String
+  sessionType           String
+  packageId             String
+  preferredDate         DateTime
+  contactNumber         String
+  email                 String?
+  notes                 String?
+  googleCalendarEventId String?
+  archivePayloadJson    String?            // raw JSON snapshot from website (TEXT in SQLite)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([preferredDate])
+  @@index([status])
+  @@index([source])
+}
+
+/// Singleton — at most one row. OAuth tokens encrypted with GOOGLE_ENCRYPTION_KEY.
+model GoogleCalendarConfig {
+  id                    String   @id @default(cuid())
+  encryptedAccessToken  String
+  encryptedRefreshToken String
+  accessTokenExpiresAt  DateTime
+  calendarId            String
+  scope                 String
+  connectedAt           DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
