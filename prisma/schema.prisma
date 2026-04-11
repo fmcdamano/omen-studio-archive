@@ -35,6 +35,38 @@ model FileRecord {
   r2Key      String   @unique
   uploadedAt DateTime @default(now())
   session    Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  portfolioAssignments PortfolioSlotAssignment[]
 
   @@index([sessionId])
+}
+
+model PortfolioSlotAssignment {
+  id             String   @id @default(cuid())
+  slotId         String   @unique
+  tierLabel      String
+  fileId         String
+  sourceR2Key    String
+  processedR2Key String
+  status         String   @default("READY")
+  version        Int      @default(1)
+  checksum       String?
+  lastSyncedAt   DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  file           FileRecord @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@index([fileId])
+  @@index([tierLabel])
+  @@index([status])
+}
+
+model WebsiteIntegrationConfig {
+  id                String   @id @default(cuid())
+  websiteBaseUrl    String
+  slotManifestPath  String   @default("/api/slot-manifest")
+  ingestPath        String   @default("/api/integrations/archive/ingest")
+  protocolVersion   String   @default("v1")
+  enabled           Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 }
