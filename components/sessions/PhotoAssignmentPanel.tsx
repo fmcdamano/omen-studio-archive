@@ -16,7 +16,7 @@ interface Assignment {
   fileId: string;
   version: number;
   status: string;
-  file: FileRecord;
+  file?: FileRecord;
 }
 
 interface Props {
@@ -138,7 +138,9 @@ export default function PhotoAssignmentPanel({ sessionId, files }: Props) {
               <p className="text-[#111111] dark:text-[#F5F5F5] font-medium">
                 {item.tierLabel} ({item.slotId})
               </p>
-              <p className="text-[#666666] dark:text-[#888888]">{item.file.filename}</p>
+              <p className="text-[#666666] dark:text-[#888888]">
+                {item.file?.filename ?? fileOptions.find((f) => f.id === item.fileId)?.label ?? "Assigned file"}
+              </p>
             </div>
             <span className="text-[#666666] dark:text-[#888888]">v{item.version}</span>
           </div>

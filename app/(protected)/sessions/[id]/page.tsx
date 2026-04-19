@@ -13,6 +13,7 @@ import FilePreviewModal from "@/components/sessions/FilePreviewModal";
 import ShareLinkButton from "@/components/sessions/ShareLinkButton";
 import TagEditorInline from "@/components/sessions/TagEditorInline";
 import DeleteSessionButton from "@/components/sessions/DeleteSessionButton";
+import PhotoAssignmentPanel from "@/components/sessions/PhotoAssignmentPanel";
 import { formatMonthYear, formatBytes } from "@/lib/utils/folderName";
 import type { FileRecord, SessionRecord } from "@/types";
 
@@ -159,6 +160,8 @@ export default function SessionDetailPage() {
             />
           )}
         </div>
+
+        <PhotoAssignmentPanel sessionId={session.id} files={files} />
 
         {/* Danger zone */}
         <div className="border border-[#EF4444]/20 rounded-[12px] p-6">

@@ -7,6 +7,43 @@ interface Params {
   params: { id: string };
 }
 
+function serializeAssignment(item: {
+  id: string;
+  slotId: string;
+  tierLabel: string;
+  fileId: string;
+  sourceR2Key: string;
+  processedR2Key: string;
+  status: string;
+  version: number;
+  checksum: string | null;
+  lastSyncedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+  file?: {
+    id: string;
+    sessionId: string;
+    filename: string;
+    sizeBytes: bigint;
+    r2Key: string;
+    uploadedAt: Date;
+  } | null;
+}) {
+  return {
+    ...item,
+    createdAt: item.createdAt.toISOString(),
+    updatedAt: item.updatedAt.toISOString(),
+    lastSyncedAt: item.lastSyncedAt?.toISOString() ?? null,
+    file: item.file
+      ? {
+          ...item.file,
+          sizeBytes: String(item.file.sizeBytes),
+          uploadedAt: item.file.uploadedAt.toISOString(),
+        }
+      : null,
+  };
+}
+
 export async function GET(_req: NextRequest, { params }: Params) {
   const session = await auth();
   if (!session) {
@@ -24,12 +61,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
 
   return NextResponse.json({
     manifest,
-    assignments: assignments.map((item) => ({
-      ...item,
-      createdAt: item.createdAt.toISOString(),
-      updatedAt: item.updatedAt.toISOString(),
-      lastSyncedAt: item.lastSyncedAt?.toISOString() ?? null,
-    })),
+    assignments: assignments.map(serializeAssignment),
   });
 }
 
@@ -79,6 +111,7 @@ export async function POST(req: NextRequest, { params }: Params) {
       version: 1,
       lastSyncedAt: new Date(),
     },
+    include: { file: true },
   });
 
   emitAssignmentToWebsite({
@@ -94,11 +127,6 @@ export async function POST(req: NextRequest, { params }: Params) {
   });
 
   return NextResponse.json({
-    assignment: {
-      ...assignment,
-      createdAt: assignment.createdAt.toISOString(),
-      updatedAt: assignment.updatedAt.toISOString(),
-      lastSyncedAt: assignment.lastSyncedAt?.toISOString() ?? null,
-    },
+    assignment: serializeAssignment(assignment),
   });
 }
